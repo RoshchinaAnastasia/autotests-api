@@ -26,7 +26,6 @@ class FilesClient(APIClient):
         :return: Ответ от сервера в виде объекта httpx.Response
         """
         data = request.model_dump(by_alias=True, exclude={"upload_file"})
-        print("DATA:", data)
         return self.post(
             f"/api/v1/files",
             data = request.model_dump(by_alias=True, exclude={"upload_file"}),
