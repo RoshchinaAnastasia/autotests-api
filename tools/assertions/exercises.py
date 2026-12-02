@@ -1,4 +1,5 @@
-from clients.exercises.exercises_schema import CreateExerciseRequestSchema, CreateExerciseResponseSchema
+from clients.exercises.exercises_schema import CreateExerciseRequestSchema, CreateExerciseResponseSchema, \
+    GetExerciseResponseSchema, ExerciseSchema
 from tools.assertions.base import assert_equal
 
 
@@ -20,3 +21,29 @@ def assert_create_exercise_response(
     assert_equal(response.exercise.order_index, request.order_index, "orderIndex")
     assert_equal(response.exercise.description, request.description, "description")
     assert_equal(response.exercise.estimated_time, request.estimated_time, "estimatedTime")
+
+def assert_exercise(
+        actual: ExerciseSchema,
+        expected: ExerciseSchema
+):
+    """
+    Проверяет, что фактические данные упражнения соответствуют ожидаемым.
+
+    :param actual: Фактические данные упражнения.
+    :param expected: Ожидаемые данные упражнения.
+    :raises AssertionError: Если хотя бы одно поле не совпадает.
+    """
+    assert_equal(actual.id, expected.id, name= 'id')
+    assert_equal(actual.title, expected.title, name= 'title')
+    assert_equal(actual.course_id, expected.course_id, name='course_id')
+    assert_equal(actual.max_score, expected.max_score, name='max_score')
+    assert_equal(actual.min_score, expected.min_score, name='min_score')
+    assert_equal(actual.order_index, expected.order_index, name='order_index')
+    assert_equal(actual.description, expected.description, name='description')
+    assert_equal(actual.estimated_time, expected.estimated_time, name='estimated_time')
+
+def assert_get_exercise_response(
+        create_exercise_response: CreateExerciseResponseSchema,
+        get_exercise_response: GetExerciseResponseSchema
+):
+    assert_exercise(create_exercise_response.exercise, get_exercise_response.exercise)

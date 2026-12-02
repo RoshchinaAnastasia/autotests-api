@@ -1,13 +1,16 @@
 from http import HTTPStatus
 
 import pytest
+from pydantic import BaseModel
 
 from clients.courses.courses_client import CoursesClient
 from clients.exercises.exercises_client import ExercisesClient
-from clients.exercises.exercises_schema import CreateExerciseRequestSchema, CreateExerciseResponseSchema
+from clients.exercises.exercises_schema import CreateExerciseRequestSchema, CreateExerciseResponseSchema, \
+     GetExerciseResponseSchema
 from fixtures.courses import CourseFixture
+from fixtures.exercises import ExerciseFixture
 from tools.assertions.base import assert_status_code
-from tools.assertions.exercises import assert_create_exercise_response
+from tools.assertions.exercises import assert_create_exercise_response, assert_get_exercise_response
 from tools.assertions.schema import validate_json_schema
 
 
@@ -19,11 +22,24 @@ class TestExercises:
             function_course: CourseFixture,
             exercises_client: ExercisesClient
     ):
-        request=CreateExerciseRequestSchema(course_id=function_course.response.course.id)
+        request= CreateExerciseRequestSchema(course_id=function_course.response.course.id)
         response = exercises_client.create_exercise_api(request)
         response_data = CreateExerciseResponseSchema.model_validate_json(response.text)
 
         assert_status_code(response.status_code, HTTPStatus.OK)
         assert_create_exercise_response(request, response_data)
+
+        validate_json_schema(response.json(), response_data.model_json_schema())
+
+    def test_get_exercise(
+            self,
+            function_exercise: ExerciseFixture,
+            exercises_client: ExercisesClient
+    ):
+        response = exercises_client.get_exercise_api(function_exercise.response.exercise.id)
+        response_data = GetExerciseResponseSchema.model_validate_json(response.text)
+
+        assert_status_code(response.status_code, HTTPStatus.OK)
+        assert_get_exercise_response(function_exercise.response, response_data)
 
         validate_json_schema(response.json(), response_data.model_json_schema())
