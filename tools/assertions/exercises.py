@@ -1,5 +1,5 @@
 from clients.exercises.exercises_schema import CreateExerciseRequestSchema, CreateExerciseResponseSchema, \
-    GetExerciseResponseSchema, ExerciseSchema
+    GetExerciseResponseSchema, ExerciseSchema, UpdateExerciseRequestSchema, UpdateExerciseResponseSchema
 from tools.assertions.base import assert_equal
 
 
@@ -47,3 +47,22 @@ def assert_get_exercise_response(
         get_exercise_response: GetExerciseResponseSchema
 ):
     assert_exercise(create_exercise_response.exercise, get_exercise_response.exercise)
+
+def assert_update_exercise_response(
+        request: UpdateExerciseRequestSchema,
+        response: UpdateExerciseResponseSchema
+):
+    """
+    Проверяет, что ответ на обновление задания соответствует данным из запроса.
+
+    :param request: Исходный запрос на обновление задания.
+    :param response: Ответ API с обновленными данными задания.
+    :raises AssertionError: Если хотя бы одно поле не совпадает.
+    """
+    assert_equal(request.title, response.exercise.title, name = "title")
+    assert_equal(request.max_score, response.exercise.max_score, name = "max_score")
+    assert_equal(request.min_score, response.exercise.min_score, name = "min_score")
+    assert_equal(request.order_index, response.exercise.order_index, name = "order_index")
+    assert_equal(request.description, response.exercise.description, name = "description")
+    assert_equal(request.estimated_time, response.exercise.estimated_time, name = "estimated_time")
+
