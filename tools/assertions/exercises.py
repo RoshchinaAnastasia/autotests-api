@@ -1,6 +1,8 @@
+from clients.errors_schema import InternalErrorsResponseSchema
 from clients.exercises.exercises_schema import CreateExerciseRequestSchema, CreateExerciseResponseSchema, \
     GetExerciseResponseSchema, ExerciseSchema, UpdateExerciseRequestSchema, UpdateExerciseResponseSchema
 from tools.assertions.base import assert_equal
+from tools.assertions.errors import assert_internal_error_response
 
 
 def assert_create_exercise_response(
@@ -65,4 +67,16 @@ def assert_update_exercise_response(
     assert_equal(request.order_index, response.exercise.order_index, name = "order_index")
     assert_equal(request.description, response.exercise.description, name = "description")
     assert_equal(request.estimated_time, response.exercise.estimated_time, name = "estimated_time")
+
+def assert_exercise_not_found_response(
+    actual: InternalErrorsResponseSchema
+):
+    """
+    Функция для проверки ошибки, если упражнение не найдено на сервере.
+
+    :param actual: Фактический ответ.
+    :raises AssertionError: Если фактический ответ не соответствует ошибке "Exercise not found"
+    """
+    expected = InternalErrorsResponseSchema(details="Exercise not found")
+    assert_internal_error_response(actual, expected)
 
